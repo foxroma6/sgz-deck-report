@@ -1,235 +1,253 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>창천 교전 덱 분석</title>
+<script>window.SGZ_FONTS={"pre": "https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", "plex": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap", "nanum": "https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap", "a1": "https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700&display=swap", "mj": "https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap"};function sgzFont(k){const d=document.documentElement;if(k!=='base'&&!(k in SGZ_FONTS))k='base';if(k==='base')d.removeAttribute('data-font');else d.setAttribute('data-font',k);const u=SGZ_FONTS[k];if(u&&!document.querySelector('link[data-f="'+k+'"]')){const l=document.createElement('link');l.rel='stylesheet';l.href=u;l.dataset.f=k;document.head.appendChild(l);}return k;}try{const k=localStorage.getItem('sgz-skin');if(k==='nam'||k==='hanji')document.documentElement.setAttribute('data-skin',k);sgzFont(localStorage.getItem('sgz-font')||'base');}catch(e){}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@700;900&family=Song+Myung&display=swap">
 <style>
 :root{
-  /* 레이아웃: 먹빛 상단 띠(제목) → 요약 카드 → 필터 바 → 지표 → 탭 패널. 의도적으로 어두운 단일 테마 */
+  /* 레이아웃: 간결한 대시보드. 제목 한 줄 → 필터(드롭다운) → 왼쪽 덱 순위 | 오른쪽 덱 상세(지표·전법·상대·전투, 구분선으로만 나눔).
+     테마 3가지: 먹(기본, 금색 강조) · 남빛(짙은 남색, 청록 강조) · 한지(밝은 종이색, 대비를 높임). 사이트 테마와 무관하게 고른 값만 따른다 */
   color-scheme:dark;
   --bg:#0c1016; --bg-2:#10161e; --surface:#151b24; --surface-2:#1a212c; --raise:#202836;
   --line:#262f3c; --line-2:#323d4d;
   --ink:#ece6d8; --ink-2:#c9c3b5; --muted:#8f98a6; --faint:#667080;
-  --gold:#d8ad55; --gold-2:#f0cf85; --gold-bg:rgba(216,173,85,.12); --gold-line:rgba(216,173,85,.45);
+  --gold:#d8ad55; --gold-2:#f0cf85; --gold-bg:rgba(216,173,85,.12); --gold-line:rgba(216,173,85,.45); --on-gold:#1b1408;
   --jade:#4fc27a; --jade-bg:rgba(79,194,122,.12); --cinnabar:#ec6a5c; --cinnabar-bg:rgba(236,106,92,.12);
   --r-win:#4fc27a; --r-adv:#2b7a4d; --r-dis:#8c3f37; --r-loss:#ec6a5c;
-  --promo:#ec6a5c; --slate:#a2abb9; --slate-bg:rgba(162,171,185,.12);
-  --f-display:"Noto Serif KR","Batang",serif; --f-body:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --adv-bg:rgba(43,122,77,.35); --adv-fg:#bfe7cc; --dis-bg:rgba(140,63,55,.4); --dis-fg:#f2c3bc;
+  --promo:#ec6a5c; --on-promo:#1a0f0d; --slate:#a2abb9; --slate-bg:rgba(162,171,185,.12);
+  --zebra:rgba(255,255,255,.018); --glow:rgba(216,173,85,.10); --shadow:0 8px 24px rgba(0,0,0,.35);
+  --f-display:"Song Myung","Noto Serif KR","Batang",serif; --f-han:"Noto Serif KR","Batang",serif;
+  --f-body:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  /* 삼국지 톤: 낙관(붉은 인장) · 이중 테두리(옛 문서 틀) · 한자 머리말. 색은 테마 토큰만 쓴다 */
+  --frame:rgba(216,173,85,.16); --seal:#b8382c; --on-seal:#fbeee0;
 }
+:root[data-skin="nam"]{
+  color-scheme:dark;
+  --bg:#0a1222; --bg-2:#0e192e; --surface:#122038; --surface-2:#172843; --raise:#1e3152;
+  --line:#22355a; --line-2:#2e456f;
+  --ink:#e8eef8; --ink-2:#c3cee2; --muted:#8e9db8; --faint:#66758f;
+  --gold:#5cc8d6; --gold-2:#94e2ec; --gold-bg:rgba(92,200,214,.12); --gold-line:rgba(92,200,214,.45); --on-gold:#062228;
+  --glow:rgba(92,200,214,.10); --frame:rgba(92,200,214,.16);
+}
+:root[data-skin="hanji"]{
+  color-scheme:light;
+  --bg:#ece6da; --bg-2:#f5f1e8; --surface:#faf7f1; --surface-2:#fffdf9; --raise:#efe6d4;
+  --line:#d9cfbd; --line-2:#c6b9a2;
+  --ink:#1b2029; --ink-2:#2f3642; --muted:#59606c; --faint:#80868f;
+  --gold:#8a5a12; --gold-2:#7a4d0a; --gold-bg:rgba(138,90,18,.10); --gold-line:rgba(138,90,18,.42); --on-gold:#fff;
+  --jade:#1d7442; --jade-bg:rgba(29,116,66,.12); --cinnabar:#b3352a; --cinnabar-bg:rgba(179,53,42,.10);
+  --r-win:#2f9a5b; --r-adv:#93cba6; --r-dis:#e3aaa1; --r-loss:#c6463b;
+  --adv-bg:rgba(47,154,91,.18); --adv-fg:#1c6638; --dis-bg:rgba(198,70,59,.14); --dis-fg:#8a281f;
+  --promo:#b3352a; --on-promo:#fff; --slate:#4c5563; --slate-bg:rgba(76,85,99,.10);
+  --zebra:rgba(60,40,10,.03); --glow:transparent; --shadow:0 6px 18px rgba(70,50,20,.12);
+  --frame:rgba(138,90,18,.22); --seal:#a8281d; --on-seal:#fff6ea;
+}
+/* 글꼴 고르기: 기본은 명조 제목(Song Myung) + 노토 산스 본문. 나머지는 제목·본문을 한 글꼴로 맞춘다. 낙관·한자 머리말은 늘 --f-han */
+:root{--w-display:400}
+:root[data-font="pre"]{--f-body:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif}
+:root[data-font="noto"]{--f-body:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+:root[data-font="plex"]{--f-body:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif}
+:root[data-font="nanum"]{--f-body:"Nanum Gothic","Noto Sans KR",system-ui,sans-serif}
+:root[data-font="a1"]{--f-body:"Gothic A1","Noto Sans KR",system-ui,sans-serif}
+:root[data-font="mj"]{--f-body:"Nanum Myeongjo","Noto Serif KR",serif}
+:root[data-font]{--f-display:var(--f-body);--w-display:700}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;
-  background-image:radial-gradient(1200px 520px at 50% -120px,rgba(216,173,85,.10),transparent 70%)}
-.wrap{max-width:1120px;margin:0 auto;padding-block:0 72px;
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.5}
+.wrap{max-width:1280px;margin:0 auto;padding-block:0 48px;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
-  display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+  display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .wrap>*{min-width:0}
+button,input,select{font:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,tr:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
 .num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
 .muted{color:var(--muted)}
-/* 상단 띠 */
-header.hero{padding:34px 0 22px;border-bottom:1px solid var(--line);position:relative}
-header.hero::after{content:"";position:absolute;left:0;bottom:-1px;width:120px;height:2px;background:linear-gradient(90deg,var(--gold),transparent)}
-.hero .eyebrow{font-size:.74rem;letter-spacing:.18em;color:var(--gold);font-weight:700}
-.hero h1{font-family:var(--f-display);font-size:2.1rem;margin:6px 0 4px;letter-spacing:-.01em;color:var(--ink);text-wrap:balance}
-.hero h1 em{font-style:normal;color:var(--gold-2)}
-.hero .sub{color:var(--muted);font-size:.9rem}
-.hero .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.hero .facts span{font-size:.8rem;color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-variant-numeric:tabular-nums}
-.hero .facts b{color:var(--gold-2);font-weight:700}
-/* 요약 카드 */
-.sec-title{font-family:var(--f-display);font-size:1.05rem;color:var(--ink);margin:0 0 10px;display:flex;align-items:baseline;gap:10px}
-.sec-title small{font-family:var(--f-body);font-size:.78rem;color:var(--faint);font-weight:400}
-.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.hc{position:relative;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:12px;
-  padding:16px 16px 14px;display:grid;gap:6px;align-content:start;min-width:0;overflow:hidden}
-.hc::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--tone)}
-.hc.good{--tone:var(--jade)} .hc.bad{--tone:var(--cinnabar)} .hc.warn{--tone:var(--gold)}
-.hc-l{font-size:.74rem;font-weight:700;letter-spacing:.04em;color:var(--tone)}
-.hc-deck,.hc-vs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hc-deck .deck{font-size:1.02rem}
-.hc-vs{font-size:.84rem;color:var(--muted)} .hc-vs .deck{font-weight:600;color:var(--ink-2)}
-.hc-big{font-size:1.75rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--tone)}
-.hc-big .u{font-size:.78rem;font-weight:600;color:var(--muted);margin-right:4px}
-.hc-sub{font-size:.78rem;color:var(--muted)}
-/* 덱 표기 */
-.deck{font-weight:700;white-space:nowrap;color:var(--ink)}
-.deck .pr{display:inline-block;font-size:.64rem;font-weight:700;min-width:1.2em;text-align:center;line-height:1.35;
-  border-radius:3px;margin-left:1px;vertical-align:1px;color:var(--promo);box-shadow:inset 0 0 0 1px var(--promo)}
-.deck .pr.max{background:var(--promo);color:#1a0f0d;box-shadow:none}
-.deck .gone{color:var(--faint);text-decoration:line-through;font-weight:400}
-.tier{display:inline-block;font-size:.66rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px;letter-spacing:.02em}
-.tier.hi{color:var(--gold-2);background:var(--gold-bg);box-shadow:inset 0 0 0 1px var(--gold-line)}
-.tier.lo{color:var(--slate);background:var(--slate-bg)}
-/* 필터 바 */
-.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;
-  position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.bar label{display:grid;gap:4px;font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.03em;min-width:0;flex:1 1 220px}
-.bar select{font:inherit;font-size:.9rem;color:var(--ink);background:var(--bg-2);border:1px solid var(--line-2);border-radius:8px;padding:8px 10px;max-width:100%}
-.bar select:hover{border-color:var(--gold-line)}
-.seg{display:grid;gap:4px;font-size:.72rem;color:var(--muted);font-weight:600;letter-spacing:.03em}
-.seg div{display:flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;background:var(--bg-2)}
-.seg button{font:inherit;font-size:.82rem;font-weight:600;border:0;background:none;color:var(--muted);padding:8px 11px;cursor:pointer}
-.seg button+button{border-left:1px solid var(--line-2)}
-.seg button:hover{color:var(--ink)}
-.seg button[aria-pressed="true"]{background:var(--gold);color:#1b1408}
-.reset{font:inherit;font-size:.82rem;border:1px solid var(--gold-line);background:var(--gold-bg);color:var(--gold-2);cursor:pointer;padding:7px 12px;border-radius:8px;font-weight:600}
-.fstate{flex-basis:100%;font-size:.8rem;color:var(--muted)}
-.fstate .deck{color:var(--gold-2)}
-/* 지표 */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 15px;min-width:0}
-.kpi .l{font-size:.72rem;color:var(--muted);letter-spacing:.03em}
-.kpi .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px;color:var(--gold-2)}
-.kpi .s{font-size:.78rem;color:var(--muted)}
-/* 탭과 섹션 */
-.tabs{display:flex;flex-wrap:wrap;gap:6px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;width:fit-content;max-width:100%}
-.tabs button{font:inherit;background:none;border:0;border-radius:8px;color:var(--muted);padding:8px 14px;cursor:pointer;font-weight:600}
-.tabs button:hover{color:var(--ink);background:var(--surface-2)}
-.tabs button[aria-selected="true"]{color:#1b1408;background:var(--gold)}
-button:focus-visible,select:focus-visible,summary:focus-visible,tr:focus-visible,th:focus-visible{outline:2px solid var(--gold-2);outline-offset:2px}
-.panel{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}
-.panel>*{min-width:0}
-details.sec{background:var(--surface);border:1px solid var(--line);border-radius:12px}
-details.sec>summary{cursor:pointer;padding:14px 18px;font-family:var(--f-display);font-weight:700;font-size:1.02rem;list-style:none;display:flex;justify-content:space-between;align-items:center;color:var(--ink)}
-details.sec>summary::-webkit-details-marker{display:none}
-details.sec>summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);margin-right:4px;transition:transform .15s}
-details.sec[open]>summary::after{transform:rotate(-135deg)}
-details.sec>div{padding:0 18px 18px;min-width:0}
-.hint{font-size:.8rem;color:var(--muted);margin:0 0 10px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;color:var(--muted);margin:0 0 10px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-/* 표 */
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;font-size:.87rem}
-thead th{position:sticky;top:0;background:var(--bg-2)}
-th{font-size:.7rem;color:var(--muted);font-weight:600;letter-spacing:.04em;text-align:left;border-bottom:1px solid var(--line-2);padding:9px 10px;white-space:nowrap}
-th.sort{cursor:pointer} th.sort:hover,th.sorted{color:var(--gold-2)}
-td{border-bottom:1px solid var(--line);padding:9px 10px;vertical-align:middle;color:var(--ink-2)}
-tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
-tbody tr:last-child td{border-bottom:0}
-tr.pick{cursor:pointer} tr.pick:hover td{background:var(--raise)}
-tr.on td{background:var(--gold-bg)!important} tr.on td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
-td.c-win{color:var(--jade);font-weight:700} td.c-loss{color:var(--cinnabar);font-weight:700}
-.dist{display:flex;height:8px;border-radius:999px;overflow:hidden;min-width:120px;background:var(--bg);gap:2px}
+.good{color:var(--jade)} .bad{color:var(--cinnabar)}
+/* 상단 */
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 20px;padding:22px 0 0}
+body{background:radial-gradient(1200px 420px at 50% -120px,var(--glow),transparent 70%) no-repeat,var(--bg)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.seal{flex:none;writing-mode:vertical-rl;font-family:var(--f-han);font-weight:900;font-size:1.05rem;line-height:1;letter-spacing:.08em;
+  color:var(--on-seal);background:var(--seal);padding:7px 6px;border-radius:5px;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px var(--on-seal)}
+header h1{font-family:var(--f-display);font-weight:var(--w-display);font-size:1.75rem;line-height:1.25;margin:0;color:var(--ink);text-wrap:balance}
+header h1 em{font-style:normal;color:var(--gold-2)}
+/* 한자 머리말: 섹션 제목 앞 작은 인장 글자 */
+.han{font-family:var(--f-han);font-weight:700;font-size:.72rem;letter-spacing:.12em;color:var(--gold-2);border:1px solid var(--gold-line);
+  border-radius:3px;padding:1px 4px 1px 5px;margin-right:8px;vertical-align:2px}
+header p{margin:2px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.prefs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.prefs select{font-size:.78rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px;cursor:pointer}
+.prefs select:hover{color:var(--ink);border-color:var(--line-2)}
+.skin{display:flex;gap:2px;font-size:.78rem}
+.skin button{border:0;background:none;color:var(--faint);padding:3px 8px;border-radius:6px;cursor:pointer}
+.skin button:hover{color:var(--ink)}
+.skin button[aria-pressed="true"]{color:var(--gold-2);background:var(--gold-bg)}
+/* 필터 */
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:14px;border-bottom:3px double var(--line-2)}
+.bar input,.bar select{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:.86rem;min-width:0}
+.bar input{flex:0 1 220px}
+.bar input::placeholder{color:var(--faint)}
+.bar input:hover,.bar select:hover{border-color:var(--line-2)}
+.bar .reset{border:0;background:none;color:var(--gold-2);font-size:.82rem;cursor:pointer;padding:6px 4px}
+/* 본문 2열 */
+.dash{display:grid;grid-template-columns:minmax(280px,340px) minmax(0,1fr);gap:16px;align-items:start}
+.dash>*{min-width:0}
+.pane,.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;min-width:0;
+  box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 4px var(--frame)}
+/* 왼쪽 순위 */
+.rank{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column}
+.rank-h{display:flex;justify-content:space-between;align-items:baseline;padding:16px 16px 10px}
+.rank-h h2,.sec-h h3{font-family:var(--f-display);font-weight:var(--w-display);font-size:1.08rem;margin:0;color:var(--ink)}
+.rank-h small{font-size:.76rem;color:var(--faint)}
+.rc,.dk{display:grid;grid-template-columns:20px minmax(0,1fr) 38px 46px 42px;gap:8px;align-items:center}
+.rc{padding:0 16px 6px;font-size:.68rem;color:var(--faint);border-bottom:1px solid var(--line)}
+.rc>:nth-child(n+3){text-align:right}
+/* 정렬 머리글 */
+.sh{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;white-space:nowrap;text-align:inherit}
+.sh:hover{color:var(--ink)}
+.sh.on{color:var(--gold-2);font-weight:600}
+.sh i{font-style:normal;font-size:.9em;margin-left:2px}
+.rank-list{overflow-y:auto;padding:4px 6px 8px;scrollbar-width:thin}
+.dk{width:100%;border:0;background:none;color:var(--ink-2);text-align:left;padding:7px 10px;border-radius:7px;cursor:pointer;font-size:.86rem}
+.dk:hover{background:var(--surface-2)}
+.dk[aria-current="true"]{background:var(--gold-bg)}
+.dk[aria-current="true"] .dk-n{color:var(--gold-2)}
+.dk-r{color:var(--faint);font-size:.74rem;text-align:right;font-variant-numeric:tabular-nums}
+.dk-n{font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk .num{font-size:.82rem}
+.empty{padding:16px;color:var(--muted);font-size:.86rem}
+/* 오른쪽 상세 */
+.detail{display:grid;gap:12px;min-width:0}
+.card{padding:18px 22px}
+.dt-h h2{font-family:var(--f-display);font-weight:var(--w-display);font-size:1.55rem;line-height:1.3;margin:0;color:var(--ink);word-break:keep-all}
+.dt-h p{margin:2px 0 0;font-size:.8rem;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:18px}
+.kpi{padding:0 16px;border-left:1px solid var(--line);min-width:0}
+.kpi:first-child{padding-left:0;border-left:0}
+.kpi .l{font-size:.72rem;color:var(--muted)}
+.kpi .v{font-size:1.7rem;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--ink)}
+.kpi .s{font-size:.72rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.res{margin-top:16px;display:grid;gap:6px}
+.dist{display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--bg);gap:2px}
 .dist i{display:block;height:100%}
 .f-win{background:var(--r-win)} .f-adv{background:var(--r-adv)} .f-dis{background:var(--r-dis)} .f-loss{background:var(--r-loss)}
-.chip{display:inline-block;font-size:.72rem;font-weight:700;border-radius:4px;padding:1px 7px;color:var(--ink)}
-.chip.win{background:var(--jade-bg);color:var(--jade)} .chip.adv{background:rgba(43,122,77,.35);color:#bfe7cc}
-.chip.dis{background:rgba(140,63,55,.4);color:#f2c3bc} .chip.loss{background:var(--cinnabar-bg);color:var(--cinnabar)}
-/* 전법 */
-.sk-deck{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
-.sk-deck:first-child{border-top:0;margin-top:0;padding-top:0}
-.sk-deck h3{font-size:.95rem;margin:0 0 8px;font-weight:600}
+.res-l{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.res-l i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:-2px 0 8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sec-h small{font-size:.74rem;color:var(--faint)}
+/* 전법 구성 */
+.bl{display:grid}
+.bl-row{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+.bl-row:last-child{border-bottom:0}
+.bl-n b{color:var(--ink);font-size:.9rem}
+.bl-n span{display:block;font-size:.72rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.bl-s{color:var(--ink-2);font-size:.88rem;word-break:keep-all}
+.bl-s small{display:block;color:var(--faint);font-size:.74rem;margin-top:2px}
+.bl-p{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+/* 표 (상대 덱 · 전투) */
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th{font-size:.7rem;color:var(--faint);font-weight:500;text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);color:var(--ink-2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tr.pick{cursor:pointer} tr.pick:hover td{background:var(--surface-2)}
+tr.on td{background:var(--gold-bg)}
+td.nm{color:var(--ink);font-weight:600;word-break:keep-all}
+td.nm small{font-weight:400;color:var(--faint);margin-left:6px}
+.link{border:0;background:none;color:var(--gold-2);cursor:pointer;font-size:.8rem;padding:8px 0 0}
+.flt{font-size:.8rem;color:var(--muted);margin-bottom:6px}
+.flt b{color:var(--ink)}
 /* 전투 목록 */
-details.bt{border-top:1px solid var(--line)}
-details.bt:first-child{border-top:0}
-details.bt>summary{cursor:pointer;padding:11px 6px;display:grid;grid-template-columns:62px 62px minmax(0,1fr) auto;gap:10px;align-items:center;list-style:none;border-radius:8px}
-details.bt>summary:hover{background:var(--surface-2)}
+details.bt{border-bottom:1px solid var(--line)}
+details.bt:last-of-type{border-bottom:0}
+details.bt>summary,.bh{display:grid;grid-template-columns:88px 48px minmax(0,1fr) 44px;gap:10px;align-items:center;padding:7px 8px}
+details.bt>summary{cursor:pointer;list-style:none;font-size:.86rem}
+.bh{padding-top:0;font-size:.7rem;color:var(--faint);border-bottom:1px solid var(--line)}
+.bh>:last-child{text-align:right}
 details.bt>summary::-webkit-details-marker{display:none}
-details.bt>summary .t{font-variant-numeric:tabular-nums;color:var(--faint);font-size:.84rem}
-details.bt>summary .m{font-variant-numeric:tabular-nums;font-size:.82rem;color:var(--muted)}
-.vs{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;min-width:0}
-.bd{padding:4px 6px 16px}
-.bd-meta{font-size:.8rem;color:var(--muted);margin-bottom:10px}
-.skgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.skc{background:var(--bg-2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
-.skc-h{font-weight:700;margin-bottom:4px;font-size:.85rem} .skc.me .skc-h{color:var(--gold-2)} .skc.op .skc-h{color:var(--cinnabar)}
-.skc table{font-size:.78rem} .skc td,.skc th{padding:3px 4px;border:0;background:none!important} .skc thead th{background:none}
-.skc .tbl{border:0}
-.side{font-size:.72rem;font-weight:700} .side.me{color:var(--gold-2)} .side.op{color:var(--cinnabar)}
-.more{font-size:.8rem;color:var(--muted);padding-top:10px}
-.empty{padding:16px 4px;color:var(--muted)}
-.memo{margin:0;padding-left:18px;color:var(--ink-2)} .memo li{margin-bottom:7px} .memo b{color:var(--gold-2)}
-/* 덱 상성 */
-section.sec{background:var(--surface);border:1px solid var(--line);border-radius:12px}
-section.sec>div{padding:0 18px 18px;min-width:0}
-.mu-h{font-family:var(--f-display);font-size:1.02rem;margin:0;padding:14px 18px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;color:var(--ink)}
-.mu-h small{font-family:var(--f-body);font-weight:400;font-size:.84rem;color:var(--muted)}
-.mu-sum{margin:0 0 10px;font-size:.84rem;color:var(--muted)} .mu-sum b{color:var(--gold-2);font-variant-numeric:tabular-nums}
-.pair{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
-.vs-l{font-size:.72rem;color:var(--faint);font-weight:600}
-@media (max-width:860px){ .hcards{grid-template-columns:repeat(2,minmax(0,1fr))} }
-@media (max-width:600px){
-  body{font-size:14px}
-  .wrap{gap:16px}
-  header.hero{padding:22px 0 16px}
-  .hero h1{font-size:1.55rem}
-  .hero .sub{font-size:.8rem}
-  .hero .facts{gap:6px} .hero .facts span{font-size:.74rem;padding:2px 9px}
-  .hcards{grid-template-columns:1fr}
-  .bar{position:static;padding:12px;gap:10px}
-  .bar label{flex-basis:100%}
-  .bar select{width:100%;font-size:16px}
-  .tabs{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
-  .tabs button{flex:1 0 auto;padding:9px 12px}
-  details.sec>summary,.mu-h{padding:12px 12px}
-  details.sec>div,section.sec>div{padding:0 10px 12px}
-  .opt{display:none}
-  table{font-size:.8rem}
-  th{padding:8px 5px} td{padding:9px 5px}
-  .deck{white-space:normal;word-break:keep-all}
-  .tier{margin-left:0;padding:0 6px;white-space:nowrap;display:inline-block;margin-top:2px}
-  .deck+.tier{margin-left:4px}
-  #rank-table td:first-child,#mu-table td:first-child{min-width:118px}
-  .gn{display:flex;flex-wrap:wrap;gap:0 5px;align-items:baseline;word-break:keep-all}
-  .bd{padding:4px 0 14px}
-  .pair{flex-direction:column;align-items:flex-start;gap:1px}
-  .dist{min-width:52px}
-  .legend{font-size:.72rem;gap:4px 10px}
-  .skgrid{grid-template-columns:1fr}
-  details.bt>summary{grid-template-columns:44px 52px minmax(0,1fr);gap:8px} details.bt>summary .m{display:none}
+details.bt>summary:hover{background:var(--surface-2)}
+.t{color:var(--faint);font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.r{font-weight:700;font-size:.8rem;white-space:nowrap}
+.r.win,.r.adv{color:var(--jade)} .r.loss,.r.dis{color:var(--cinnabar)} .r.adv,.r.dis{font-weight:500}
+.o{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bd{padding:4px 8px 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.bd h4{font-size:.74rem;margin:0 0 4px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.bd h4 b{color:var(--gold-2)}
+.gl{font-size:.8rem;padding:5px 0;border-top:1px solid var(--line)}
+.gl b{color:var(--ink)}
+.gl span{color:var(--faint);font-variant-numeric:tabular-nums}
+.gl div{color:var(--muted);font-size:.76rem}
+details.memo{font-size:.8rem;color:var(--muted)}
+details.memo summary{cursor:pointer;width:fit-content}
+details.memo ul{margin:8px 0 0;padding-left:18px;max-width:80ch;color:var(--ink-2)} details.memo li{margin-bottom:4px}
+@media (max-width:900px){
+  .dash{grid-template-columns:1fr}
+  .rank{position:static;max-height:360px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
+  .kpi:nth-child(3){padding-left:0;border-left:0}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:600px){
+  .bar input{flex-basis:100%}
+  .bar input,.bar select,.prefs select{font-size:16px}
+  .card{padding:14px 16px}
+  .bl-row{grid-template-columns:1fr auto;gap:2px 10px}
+  .bl-s{grid-column:1/-1;grid-row:2}
+  .opt{display:none}
+  .bd{grid-template-columns:1fr}
+  details.bt>summary,.bh{grid-template-columns:44px minmax(0,1fr) 40px;gap:8px}
+  details.bt>summary .t,.bh .t-h{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
-
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="eyebrow">삼국지 전략판 · 동맹전보 · 교전</div>
-    <h1>창천 교전 <em>덱 분석</em></h1>
-    <div class="sub">2026-11-25 12:26 ~ 21:38 · 덱 = 장수 조합 + 진급 등급(진급합 10 이상 고진급)</div>
-    <div class="facts"><span>전투 <b>385</b></span><span>덱 기록 <b>770</b></span><span>덱 <b>93종</b></span><span>무승부 <b>59%</b></span><span>승패 결판 <b>157건</b></span></div>
+  <header>
+    <div class="brand">
+      <span class="seal" aria-hidden="true">蒼天</span>
+      <div>
+        <h1>창천 교전 <em>덱 분석</em></h1>
+        <p>12/02 22:02 ~ 12/05 18:26 · 전투 388건 · 덱 87종</p>
+      </div>
+    </div>
+    <div class="prefs">
+      <div class="skin" role="group" aria-label="테마">
+        <button type="button" data-skin-btn="muk">먹</button><button type="button" data-skin-btn="nam">남빛</button><button type="button" data-skin-btn="hanji">한지</button>
+      </div>
+      <select id="f-font" aria-label="글꼴" title="글꼴"><option value="base">기본 · 명조 제목</option><option value="pre">프리텐다드</option><option value="noto">노토 산스</option><option value="plex">IBM 플렉스 산스</option><option value="nanum">나눔고딕</option><option value="a1">고딕 A1</option><option value="mj">나눔명조</option></select>
+    </div>
   </header>
 
-
   <div class="bar" role="search">
-    <label for="f-deck">덱<select id="f-deck"></select></label>
-    <label for="f-opp">상대 덱<select id="f-opp"></select></label>
-    <div class="seg">최소 표본<div><button type="button" data-min="1">1</button><button type="button" data-min="3">3</button><button type="button" data-min="5">5</button><button type="button" data-min="10">10</button></div></div>
-    <button type="button" class="reset" id="f-reset" hidden>덱 선택 해제</button>
-    <div class="fstate" id="fstate"></div>
+    <input id="f-q" type="search" placeholder="장수 이름으로 찾기" aria-label="장수 이름으로 찾기" autocomplete="off">
+    <select id="f-troop" aria-label="병종"><option value="">병종 전체</option><option value="창병">창병</option><option value="궁병">궁병</option><option value="기병">기병</option><option value="방패병">방패병</option></select>
+    <select id="f-tier" aria-label="진급"><option value="">진급 전체</option><option value="고진급">고진급</option><option value="저진급">저진급</option></select>
+    <select id="f-min" aria-label="최소 전투 수"><option value="1">1전 이상</option><option value="3">3전 이상</option><option value="5">5전 이상</option><option value="10">10전 이상</option></select>
+    <select id="f-sort" aria-label="순위 기준"><option value="n">전투 수 순</option><option value="adv">우세율 순</option><option value="ratio">교환비 순</option><option value="win">승률 순</option></select>
+    <button type="button" class="reset" id="f-reset" hidden>초기화</button>
   </div>
-  <div>
-  <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-t="p-rank">덱 순위</button><button role="tab" data-t="p-mu">덱 상성</button>
-    <button role="tab" data-t="p-bt">전투 목록</button><button role="tab" data-t="p-memo">메모</button>
+
+  <div class="dash">
+    <aside class="pane rank" aria-label="덱 순위">
+      <div class="rank-h"><h2><span class="han" aria-hidden="true">順位</span>덱 순위</h2><small id="rank-n"></small></div>
+      <div class="rc" id="rank-cols"></div>
+      <div class="rank-list" id="rank-list"></div>
+    </aside>
+    <main class="detail" id="detail"></main>
   </div>
-  <div class="panel" id="p-rank">
-    <details class="sec" open><summary>덱별 성적</summary><div><div class="legend"><span><i class="f-win"></i>승</span><span><i class="f-adv"></i>우세무 · 무승부, 교환비 &gt; 1</span><span><i class="f-dis"></i>열세무 · 무승부, 교환비 ≤ 1</span><span><i class="f-loss"></i>패</span></div>
-      <p class="hint">열 제목을 누르면 정렬, 덱을 누르면 그 덱의 상성으로 이동합니다.</p><div id="rank-table"></div></div></details>
-  </div>
-  <div class="panel" id="p-mu" hidden>
-    <section class="sec mu"><h2 class="mu-h" id="mu-title">덱 상성</h2><div><div class="legend"><span><i class="f-win"></i>승</span><span><i class="f-adv"></i>우세무 · 무승부, 교환비 &gt; 1</span><span><i class="f-dis"></i>열세무 · 무승부, 교환비 ≤ 1</span><span><i class="f-loss"></i>패</span></div>
-      <p class="hint" id="mu-hint"></p><div id="mu-table"></div></div></section>
-  </div>
-  <div class="panel" id="p-bt" hidden>
-    <details class="sec" open><summary><span>전투 목록 · <span id="bt-n"></span>건</span></summary><div id="bt-list"></div></details>
-  </div>
-  <div class="panel" id="p-memo" hidden>
-    <details class="sec" open><summary>수집·분석 방식</summary><div><ul class="memo"><li>대상: 동맹전보 › 교전 탭, 2026-11-25 12:26:28 ~ 2026-11-25 21:38:53 사이 기준을 통과한 전투 385건.</li><li><b>덱</b> = 주장 + 부장 2명(부장 순서 무관) + 진급 등급. 세 장수 진급합이 10 이상이면 고진급, 미만이면 저진급입니다. 진급은 카드 아래 돌 5개 중 빨간 돌 개수입니다(5가 최대).</li><li><b>기록</b>: 전투 하나는 양쪽 덱에 기록을 하나씩 남깁니다(결과와 손실이 서로 뒤집힌 값). 유저와 무관하게 덱끼리 비교하기 위해서입니다.</li><li><b>결과</b>: 승·패는 게임 판정 그대로이고, 무승부는 교환비가 1보다 크면 우세무, 아니면 열세무입니다. 우세율 = (승 + 우세무) ÷ 기록 수.</li><li><b>평균 교환비</b> = 상대 손실 합 ÷ 내 손실 합 (통계 화면의 손실 값). 전투별 비율을 단순 평균하면 손실이 작은 전투에서 크게 튀므로 손실 합으로 계산합니다.</li><li><b>전공</b>은 전보를 받은 동맹(창천) 쪽 기록에서만 확인되어 그 기록들의 평균입니다. 같은 진영 유저끼리의 교전은 전공 0입니다.</li><li>수집 기준: 15회 이상 이어진 연전 그룹 제외, 양쪽 시작 병력이 각각 15,000명 이상인 전투만.</li><li>검증: 전법 패널의 일반 공격 처치 = 통계의 일반 처치 (909/912 일치). 숫자와 전법은 Windows OCR, 장수 이름은 초상화 대조와 육안 확인.</li></ul></div></details>
-  </div>
-  </div>
+
+  <details class="memo"><summary>분석 기준</summary><ul><li>동맹전보 › 교전 탭, 2026-12-02 22:02 ~ 2026-12-05 18:26 전투 388건. 양쪽 시작 병력이 모두 15,000명을 넘고 판독이 확실한 전투만 넣었습니다. 제외: 병력 15,000 이하 173건 · 판독이 확실하지 않음 4건.</li><li>덱 = 주장 + 부장 2명 + 진급 등급(세 장수 진급합 10 이상 고진급). 병종은 그 덱이 가장 자주 쓴 병종입니다.</li><li>전투 하나가 양쪽 덱에 기록을 하나씩 남깁니다. 유저와 무관하게 덱끼리 비교하기 위해서입니다.</li><li>우세율 = (승 + 우세무) ÷ 전투. 무승부는 교환비가 1보다 크면 우세무입니다. 교환비 = 상대 손실 합 ÷ 내 손실 합.</li><li>전법·병종·레벨·병력은 전투 상세 화면을 글자 인식으로, 장수 이름은 초상화 대조로 읽었습니다.</li></ul></details>
 </div>
 <script>
-let D = {battles: [], records: []};
-const st = {deck: '', opp: '', scope: 'both', minN: 3, sortKey: 'n', sortDir: -1};
+let D = {skills: [], battles: [], records: []};
+const st = {q: '', troop: '', tier: '', minN: 5, sort: 'n', dir: -1, deck: '', opp: '', more: 0, allOpp: false,
+            os: {k: 'n', d: -1}, bs: {k: 'dt', d: -1}};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n0 = v => v == null ? '–' : Number(v).toLocaleString('ko-KR');
@@ -237,196 +255,210 @@ const pct = v => v == null ? '–' : Math.round(v * 100) + '%';
 const rt = v => v == null ? '–' : v.toFixed(2);
 const RES = [['승','win'],['우세무','adv'],['열세무','dis'],['패','loss']];
 const RCLS = Object.fromEntries(RES);
-const chip = r => `<span class="chip ${RCLS[r]}">${esc(r)}</span>`;
-const tierHTML = t => `<span class="tier ${t === '고진급' ? 'hi' : 'lo'}">${esc(t)}</span>`;
+const FLIP = {'승': '패', '패': '승', '우세무': '열세무', '열세무': '우세무'};
+const G = a => ({side: a[0], main: a[1] === 0, name: a[2], lv: a[3], promo: a[4], troop: a[5], grade: a[6], start: a[7], rem: a[8], sk: a[9]});
+const mode = arr => { const m = new Map(); let best = null, bn = 0;
+  arr.forEach(v => { const n = (m.get(v) || 0) + 1; m.set(v, n); if (n > bn) { bn = n; best = v; } }); return best; };
+const TROOP = new Map();
+const PAGE = 10, OPP_TOP = 8;
 
-function deckHTML(deck, tier, promos, gone) {
-  const names = deck.split('·').map((n, i) => {
-    const p = promos ? promos[i] : null;
-    const pr = p == null ? '' : `<span class="pr${p === 5 ? ' max' : ''}" title="${p}진급">${p}</span>`;
-    if (gone && gone.includes(i)) return `<span class="gone" title="이전 회차에 전사해 빠짐">${esc(n)}</span>${pr}`;
-    return esc(n) + pr;
-  }).join('·<wbr>');
-  return `<span class="deck">${names}</span>` + (tier ? tierHTML(tier) : '');
+function prep() {
+  const troops = new Map();
+  D.records = [];
+  D.battles.forEach((b, i) => {
+    const al = b.a[0] - b.a[1], el = b.e[0] - b.e[1];
+    const res = b.r === '무' ? (el > al ? '우세무' : '열세무') : b.r;
+    D.records.push({b: i, side: 0, key: b.ak, opp: b.ek, res, ml: al, ol: el},
+                   {b: i, side: 1, key: b.ek, opp: b.ak, res: FLIP[res], ml: el, ol: al});
+    b.g.forEach(a => { const k = a[0] === 0 ? b.ak : b.ek; if (!a[5]) return;
+      if (!troops.has(k)) troops.set(k, []); troops.get(k).push(a[5]); });
+  });
+  troops.forEach((v, k) => TROOP.set(k, mode(v)));
 }
-const keyHTML = k => { const i = k.lastIndexOf(' · '); return deckHTML(k.slice(0, i), k.slice(i + 3)); };
+const tierOf = key => key.slice(key.lastIndexOf(' · ') + 3);
+const namesOf = key => key.slice(0, key.lastIndexOf(' · ')).split('·');
+const nameOf = key => namesOf(key).join('·');
 function agg(rows) {
-  const s = {n: rows.length, '승': 0, '우세무': 0, '열세무': 0, '패': 0, ml: 0, ol: 0, merit: 0, mn: 0};
-  rows.forEach(r => { s[r.res]++; s.ml += r.ml || 0; s.ol += r.ol || 0; if (r.merit != null) { s.merit += r.merit; s.mn++; } });
+  const s = {n: rows.length, '승': 0, '우세무': 0, '열세무': 0, '패': 0, ml: 0, ol: 0};
+  rows.forEach(r => { s[r.res]++; s.ml += r.ml || 0; s.ol += r.ol || 0; });
   s.win = s.n ? s['승'] / s.n : null; s.adv = s.n ? (s['승'] + s['우세무']) / s.n : null; s.ratio = s.ml ? s.ol / s.ml : null;
-  s.mpb = s.mn ? s.merit / s.mn : null;
   return s;
 }
-const distBar = s => `<div class="dist" role="img" aria-label="승 ${s['승']}, 우세무 ${s['우세무']}, 열세무 ${s['열세무']}, 패 ${s['패']}">` +
-  RES.map(([k, c]) => s[k] ? `<i class="f-${c}" style="flex:${s[k]}" title="${k} ${s[k]}"></i>` : '').join('') + '</div>';
+const counts = s => `${s['승']}승 ${s['우세무']}우세무 ${s['열세무']}열세무 ${s['패']}패`;
 function groupBy(rows, key) { const m = new Map(); rows.forEach(r => { const k = key(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; }
-const scoped = () => D.records.filter(r => st.scope === 'both' || r.side === 'ally');
-const filtered = () => scoped().filter(r => (!st.deck || r.key === st.deck) && (!st.opp || r.opp_key === st.opp));
-function table(head, rows, opt = {}) {
-  const num = opt.num || [], sort = opt.sort || [], cls = opt.cls || [], hide = opt.hide || [];
-  const c0 = i => `${num.includes(i) ? 'num' : ''}${hide.includes(i) ? ' opt' : ''}`;
-  const th = head.map((h, i) => { const sk = sort[i];
-    return `<th class="${c0(i)}${sk ? ' sort' + (st.sortKey === sk ? ' sorted' : '') : ''}"` +
-      (sk ? ` data-sort="${sk}" tabindex="0" title="눌러서 정렬"` : '') + `>${h}${sk && st.sortKey === sk ? (st.sortDir < 0 ? ' ↓' : ' ↑') : ''}</th>`; }).join('');
-  const body = rows.map((r, ri) => `<tr ${opt.rowAttr ? opt.rowAttr(ri) : ''}>` +
-    r.map((c, i) => `<td class="${c0(i)} ${cls[i] || ''}">${c}</td>`).join('') + '</tr>').join('');
-  return `<div class="tbl"><table><thead><tr>${th}</tr></thead><tbody>${body}</tbody></table></div>`;
-}
-const sortStats = list => list.sort((a, b) => ((a[st.sortKey] ?? -1) - (b[st.sortKey] ?? -1)) * st.sortDir || b.n - a.n);
-const STAT_HEAD = ['기록', '결과', '승', '우세무', '열세무', '패', '승률', '우세율', '교환비'];
-const STAT_SORT = ['n', null, null, null, null, null, 'win', 'adv', 'ratio'];
-const statCells = s => [String(s.n), distBar(s), String(s['승']), String(s['우세무']), String(s['열세무']), String(s['패']), pct(s.win), pct(s.adv), rt(s.ratio)];
-
-/* ---------- 필터 ---------- */
-function fillSelects() {
-  const m = groupBy(scoped(), r => r.key);
-  const opts = [...m.entries()].sort((a, b) => b[1].length - a[1].length)
-    .map(([k, v]) => `<option value="${esc(k)}">${esc(k)} (${v.length})</option>`).join('');
-  $('f-deck').innerHTML = '<option value="">전체 덱</option>' + opts;
-  $('f-opp').innerHTML = '<option value="">전체 상대</option>' + opts;
-}
-function setFilter(p) {
-  Object.assign(st, p);
-  if (p.scope !== undefined) fillSelects();
-  $('f-deck').value = st.deck; $('f-opp').value = st.opp;
-  document.querySelectorAll('[data-scope]').forEach(b => b.setAttribute('aria-pressed', b.dataset.scope === st.scope));
-  document.querySelectorAll('[data-min]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.min) === st.minN));
-  $('f-reset').hidden = !(st.deck || st.opp);
-  try { localStorage.setItem('sgz-deck-filter', JSON.stringify(st)); } catch (e) {}
-  render();
+const tone = (v, mid) => v == null || v === mid ? '' : v > mid ? 'good' : 'bad';
+/* 정렬: 값이 없는 항목(교환비 –)은 방향과 상관없이 맨 뒤 */
+const by = (get, d) => (a, b) => { const x = get(a), y = get(b);
+  if (x == null || y == null) return (x == null) - (y == null);
+  return (typeof x === 'string' ? x.localeCompare(y) : x - y) * d; };
+const sh = (grp, k, label, cur, cls = '') => { const on = cur.k === k;
+  return `<button type="button" class="sh${on ? ' on' : ''}${cls ? ' ' + cls : ''}" data-sort="${grp}:${k}" title="${label} 기준 정렬 (다시 누르면 반대로)">` +
+    `${label}${on ? `<i>${cur.d < 0 ? '▾' : '▴'}</i>` : ''}</button>`; };
+function toggleSort(grp, k) {
+  if (grp === 'rank') { set(st.sort === k ? {dir: -st.dir} : {sort: k, dir: -1}); return; }
+  const cur = st[grp]; st[grp] = cur.k === k ? {k, d: -cur.d} : {k, d: -1};
+  if (grp === 'bs') { st.more = 0; renderBattles(D.records.filter(r => r.key === st.deck)); } else render();
 }
 
-/* ---------- 렌더 ---------- */
-function renderState(rows) {
-  const parts = [];
-  if (st.deck) parts.push(keyHTML(st.deck));
-  if (st.opp) parts.push('상대 ' + keyHTML(st.opp));
-  $('fstate').innerHTML = parts.length ? parts.join(' <span class="muted">vs</span> ') :
-    '전투 하나가 양쪽 두 덱에 기록을 하나씩 남깁니다. 덱을 누르면 그 덱의 상성으로 이동합니다.';
+/* ---------- 왼쪽: 덱 순위 ---------- */
+const SORTS = {n: d => d.n, adv: d => d.adv, ratio: d => d.ratio, win: d => d.win};
+function deckList() {
+  const q = st.q.trim();
+  return [...groupBy(D.records, r => r.key).entries()].map(([k, v]) => ({k, ...agg(v)}))
+    .filter(d => d.n >= st.minN && (!st.troop || TROOP.get(d.k) === st.troop) && (!st.tier || tierOf(d.k) === st.tier)
+      && (!q || namesOf(d.k).some(n => n.includes(q))))
+    .sort((a, b) => by(SORTS[st.sort], st.dir)(a, b) || b.n - a.n);
 }
-function renderRank(rows) {
-  const decks = sortStats([...groupBy(rows, r => r.key).entries()].map(([k, v]) => ({k, ...agg(v)})).filter(d => d.n >= st.minN));
-  $('rank-table').innerHTML = decks.length ? table(['덱', ...STAT_HEAD, '전투당 전공'],
-    decks.map(d => [keyHTML(d.k), ...statCells(d), d.mn ? n0(Math.round(d.mpb)) : '–']),
-    {num: [1, 3, 4, 5, 6, 7, 8, 9, 10], sort: [null, ...STAT_SORT, 'mpb'], cls: {3: 'c-win', 6: 'c-loss'}, hide: [2, 3, 4, 5, 6, 10],
-     rowAttr: i => `class="pick${st.deck === decks[i].k ? ' on' : ''}" tabindex="0" data-deck="${esc(decks[i].k)}" data-go="p-mu"`})
-    : `<div class="empty">기록 ${st.minN}개 이상인 덱이 없습니다. 최소 표본을 낮춰 보세요.</div>`;
+function renderRank(list) {
+  $('rank-n').textContent = `${list.length}종`;
+  const cur = {k: st.sort, d: st.dir};
+  $('rank-cols').innerHTML = '<span>#</span><span>덱</span>' + sh('rank', 'n', '전투', cur) + sh('rank', 'adv', '우세율', cur) + sh('rank', 'ratio', '교환비', cur);
+  $('rank-list').innerHTML = list.length ? list.map((d, i) =>
+    `<button type="button" class="dk" data-deck="${esc(d.k)}" aria-current="${d.k === st.deck}" ` +
+    `title="${esc(nameOf(d.k))} · ${esc(TROOP.get(d.k) || '')} ${esc(tierOf(d.k))} · ${counts(d)}">` +
+    `<span class="dk-r">${i + 1}</span><span class="dk-n">${esc(nameOf(d.k))}</span>` +
+    `<span class="num">${d.n}</span><span class="num">${pct(d.adv)}</span><span class="num">${rt(d.ratio)}</span></button>`).join('')
+    : '<div class="empty">조건에 맞는 덱이 없습니다.</div>';
 }
-const MU_OPT = {num: [1, 3, 4, 5, 6, 7, 8, 9], sort: [null, ...STAT_SORT], cls: {3: 'c-win', 6: 'c-loss'}, hide: [2, 3, 4, 5, 6]};
-const muNote = s => `<p class="mu-sum">${s.n}전 · ${s['승']}승 ${s['우세무']}우세무 ${s['열세무']}열세무 ${s['패']}패 · ` +
-  `승률 <b>${pct(s.win)}</b> · 우세율 <b>${pct(s.adv)}</b> · 교환비 <b>${rt(s.ratio)}</b></p>`;
-function renderMu() {
-  const base = scoped(), title = $('mu-title'), hint = $('mu-hint'), box = $('mu-table');
-  const decoy = x => x.decoy ? ' <span class="muted">미끼</span>' : '';
-  if (st.deck) {
-    /* 고른 덱 기준: 상대 덱별 성적 (표본 수와 관계없이 전부) */
-    const recs = base.filter(r => r.key === st.deck);
-    const opps = sortStats([...groupBy(recs, r => r.opp_key).entries()].map(([k, v]) => ({k, decoy: v[0].decoy, ...agg(v)})));
-    title.innerHTML = keyHTML(st.deck) + ' <small>상대 덱별 성적</small>';
-    hint.textContent = '상대별 기록이 적어 최소 표본과 관계없이 모두 보여 줍니다. 상대 덱을 누르면 그 두 덱의 전투 목록으로 이동합니다.';
-    box.innerHTML = muNote(agg(recs)) + (opps.length ? table(['상대 덱', ...STAT_HEAD],
-      opps.map(x => [keyHTML(x.k) + decoy(x), ...statCells(x)]),
-      {...MU_OPT, rowAttr: i => `class="pick${st.opp === opps[i].k ? ' on' : ''}" tabindex="0" data-deck="${esc(st.deck)}" data-opp="${esc(opps[i].k)}" data-go="p-bt"`})
-      : '<div class="empty">이 덱의 기록이 없습니다.</div>');
-    return;
-  }
-  if (st.opp) {
-    /* 상대 덱만 고름: 그 상대를 만난 덱들의 성적 */
-    const recs = base.filter(r => r.opp_key === st.opp);
-    const decks = sortStats([...groupBy(recs, r => r.key).entries()].map(([k, v]) => ({k, ...agg(v)})));
-    title.innerHTML = keyHTML(st.opp) + ' <small>을 상대한 덱들의 성적</small>';
-    hint.textContent = '덱을 누르면 그 두 덱의 전투 목록으로 이동합니다.';
-    box.innerHTML = muNote(agg(recs)) + (decks.length ? table(['덱', ...STAT_HEAD], decks.map(x => [keyHTML(x.k), ...statCells(x)]),
-      {...MU_OPT, rowAttr: i => `class="pick" tabindex="0" data-deck="${esc(decks[i].k)}" data-opp="${esc(st.opp)}" data-go="p-bt"`})
-      : '<div class="empty">기록이 없습니다.</div>');
-    return;
-  }
-  /* 덱을 안 고름: 두 덱 조합마다 한 줄 (A vs B 와 B vs A 를 합쳐 기록이 많은 덱 쪽에서 본 성적) */
-  const pop = new Map(); base.forEach(r => pop.set(r.key, (pop.get(r.key) || 0) + 1));
-  const pairs = new Map();
-  base.forEach(r => {
-    const [a, b] = [r.key, r.opp_key];
-    const lead = a === b ? a : ((pop.get(a) || 0) > (pop.get(b) || 0) || ((pop.get(a) || 0) === (pop.get(b) || 0) && a < b)) ? a : b;
-    if (r.key !== lead || (a === b && r.side !== 'ally')) return;   // 한 전투는 한 번만
-    const k = a + '|' + b;
-    if (!pairs.has(k)) pairs.set(k, []);
-    pairs.get(k).push(r);
-  });
-  const mus = sortStats([...pairs.values()].map(v => ({a: v[0].key, e: v[0].opp_key, decoy: v[0].decoy, ...agg(v)})).filter(x => x.n >= st.minN));
-  title.innerHTML = '덱 상성 <small>두 덱 조합별</small>';
-  hint.textContent = `같은 두 덱이 만난 전투를 한 줄로 묶었습니다(기록 ${st.minN}개 이상). 성적은 왼쪽 덱 기준입니다. 행을 누르면 왼쪽 덱의 모든 상대를 봅니다.`;
-  box.innerHTML = mus.length ? table(['덱 vs 상대 덱', ...STAT_HEAD],
-    mus.map(x => [`<div class="pair">${keyHTML(x.a)}<span class="vs-l">vs</span>${keyHTML(x.e)}${decoy(x)}</div>`, ...statCells(x)]),
-    {...MU_OPT, rowAttr: i => `class="pick" tabindex="0" data-deck="${esc(mus[i].a)}" data-go="p-mu"`})
-    : `<div class="empty">기록 ${st.minN}개 이상인 조합이 없습니다. 최소 표본을 낮추거나 덱을 골라 보세요.</div>`;
+
+/* ---------- 오른쪽: 덱 상세 ---------- */
+function buildHTML(key, recs) {
+  const names = namesOf(key), per = names.map(() => []);
+  recs.forEach(r => D.battles[r.b].g.map(G).filter(g => g.side === r.side)
+    .forEach((g, j) => { if (per[j] && g.name === names[j]) per[j].push(g); }));
+  return '<div class="bl">' + names.map((n, j) => { const gs = per[j]; if (!gs.length) return '';
+    const sets = [...groupBy(gs, g => [...g.sk].sort((a, b) => a - b).join(',')).values()].sort((a, b) => b.length - a.length);
+    const lv = gs.map(g => g.lv).filter(v => v != null), lo = Math.min(...lv), hi = Math.max(...lv);
+    const pr = mode(gs.map(g => g.promo).filter(v => v != null));
+    const alt = sets.slice(1).map(s => `${s[0].sk.map(i => D.skills[i]).join(' · ')} (${Math.round(s.length / gs.length * 100)}%)`);
+    return `<div class="bl-row"><div class="bl-n"><b>${esc(n)}</b><span>${gs[0].main ? '주장' : '부장'} · Lv${lv.length ? (lo === hi ? lo : lo + '–' + hi) : '?'} · 진급 ${pr ?? '?'}</span></div>` +
+      `<div class="bl-s">${sets[0][0].sk.map(i => esc(D.skills[i])).join(' · ')}` +
+      (alt.length ? `<small title="${esc(alt.join(' / '))}">다른 조합 ${alt.length}가지</small>` : '') + '</div>' +
+      `<div class="bl-p">${Math.round(sets[0].length / gs.length * 100)}%</div></div>`;
+  }).join('') + '</div>';
+}
+function oppHTML(recs) {
+  const opps = [...groupBy(recs, r => r.opp).entries()].map(([k, v]) => ({k, ...agg(v)}))
+    .sort((a, b) => by(SORTS[st.os.k], st.os.d)(a, b) || b.n - a.n);
+  if (!opps.length) return '<div class="empty">기록이 없습니다.</div>';
+  const show = st.allOpp ? opps : opps.slice(0, OPP_TOP);
+  return `<table><thead><tr><th>상대 덱</th><th class="num">${sh('os', 'n', '전투', st.os)}</th>` +
+    `<th class="num">${sh('os', 'adv', '우세율', st.os)}</th><th class="num">${sh('os', 'ratio', '교환비', st.os)}</th></tr></thead><tbody>` +
+    show.map(o => `<tr class="pick${st.opp === o.k ? ' on' : ''}" tabindex="0" data-opp="${esc(o.k)}" title="${counts(o)} · 누르면 이 상대와의 전투만">` +
+      `<td class="nm">${esc(nameOf(o.k))}<small>${esc(tierOf(o.k))}</small></td><td class="num">${o.n}</td>` +
+      `<td class="num ${tone(o.adv, .5)}">${pct(o.adv)}</td><td class="num ${tone(o.ratio, 1)}">${rt(o.ratio)}</td></tr>`).join('') +
+    '</tbody></table>' + (opps.length > OPP_TOP ? `<button type="button" class="link" id="opp-all">${st.allOpp ? '접기' : `전체 ${opps.length}개 보기`}</button>` : '');
+}
+function renderDetail(list) {
+  const box = $('detail');
+  if (!st.deck) { box.innerHTML = '<div class="card empty">조건에 맞는 덱이 없습니다. 필터를 줄여 보세요.</div>'; return; }
+  const recs = D.records.filter(r => r.key === st.deck), s = agg(recs);
+  const rank = list.findIndex(d => d.k === st.deck) + 1;
+  const sortName = {n: '전투 수', adv: '우세율', ratio: '교환비', win: '승률'}[st.sort] + (st.dir > 0 ? ' 낮은 순' : '');
+  box.innerHTML =
+    `<section class="card"><div class="dt-h"><h2>${esc(nameOf(st.deck))}</h2><p>${esc(TROOP.get(st.deck) || '')} · ${esc(tierOf(st.deck))} · ${sortName} ${rank}위 / ${list.length}종</p></div>` +
+    `<div class="kpis">` +
+      `<div class="kpi"><div class="l">전투</div><div class="v">${s.n}</div><div class="s">${s['승']}승 ${s['우세무'] + s['열세무']}무 ${s['패']}패</div></div>` +
+      `<div class="kpi"><div class="l">승률</div><div class="v">${pct(s.win)}</div></div>` +
+      `<div class="kpi"><div class="l">우세율</div><div class="v ${tone(s.adv, .5)}">${pct(s.adv)}</div><div class="s">승 + 우세무</div></div>` +
+      `<div class="kpi"><div class="l">교환비</div><div class="v ${tone(s.ratio, 1)}">${rt(s.ratio)}</div><div class="s">상대 손실 ÷ 내 손실</div></div>` +
+    `</div><div class="res"><div class="dist" role="img" aria-label="${counts(s)}">` +
+      RES.map(([k, c]) => s[k] ? `<i class="f-${c}" style="flex:${s[k]}"></i>` : '').join('') + '</div>' +
+      `<div class="res-l">${RES.map(([k, c]) => `<span><i class="f-${c}"></i>${k} ${s[k]}</span>`).join('')}</div></div></section>` +
+    `<section class="card"><div class="sec-h"><h3><span class="han" aria-hidden="true">戰法</span>전법 구성</h3><small>가장 많이 쓴 조합 · 그 조합이 나온 전투 비율</small></div>${buildHTML(st.deck, recs)}</section>` +
+    `<section class="card"><div class="sec-h"><h3><span class="han" aria-hidden="true">對敵</span>상대 덱별 성적</h3><small>누르면 아래 전투가 그 상대로 좁혀집니다</small></div>${oppHTML(recs)}</section>` +
+    `<section class="card" id="bt-sec"><div class="sec-h"><h3><span class="han" aria-hidden="true">戰報</span>전투 기록</h3><small id="bt-n"></small></div><div id="bt-flt"></div><div id="bt-list"></div></section>`;
+  renderBattles(recs);
+}
+function sideHTML(gs, total, label) {
+  return `<div><h4><b>${label}</b> · ${n0(total[0])} → ${n0(total[1])}</h4>` + gs.map(g =>
+    `<div class="gl"><b>${esc(g.name)}</b> <span>Lv${g.lv ?? '?'} · 진급 ${g.promo ?? '?'} · ${esc(g.troop || '?')} · ${n0(g.start)} → ${n0(g.rem)}</span>` +
+    `<div>${g.sk.map(i => esc(D.skills[i])).join(' · ')}</div></div>`).join('') + '</div>';
 }
 function battleDetail(r) {
-  const b = D.battles[r.b], me = r.side, op = me === 'ally' ? 'enemy' : 'ally';
-  const lab = s => s === me ? '<span class="side me">이 덱</span>' : '<span class="side op">상대</span>';
-  const order = [...b.gens.filter(g => g.side === me), ...b.gens.filter(g => g.side === op)];
-  const full = order.some(g => !g.empty && g.nk != null);   // 통계 화면까지 수집한 전투
-  const who = g => `<span class="gn">${lab(g.side)} ${g.empty ? '<span class="muted">빈 칸</span>' : `<b>${esc(g.name)}</b> <span class="muted">${esc(g.role)}</span>`}</span>`;
-  const rows = order.map(g => (g.empty ? [who(g), '', '', '', '', '', '', '', '']
-    : [who(g), g.promo == null ? '?' : g.promo, esc(g.type),
-       n0(g.start), n0(g.rem), n0(g.loss), n0(g.nk), n0(g.sk), n0(g.rescue)]).slice(0, full ? 9 : 6));
-  const head = ['장수', '진급', '병종', '시작', '남은 병력', '손실', '일반 처치', '전법 처치', '구원'].slice(0, full ? 9 : 6);
-  const cards = order.filter(g => !g.empty).map(g => `<div class="skc ${g.side === me ? 'me' : 'op'}"><div class="skc-h">${esc(g.name)}</div>` +
-    `<table><thead><tr><th>전법</th><th class="num">발동</th><th class="num">처치</th><th class="num">구원</th></tr></thead><tbody>` +
-    g.skills.map(k => `<tr><td>${esc(k.n)}</td><td class="num">${k.u}</td><td class="num">${n0(k.k)}</td><td class="num">${n0(k.r)}</td></tr>`).join('') + '</tbody></table></div>').join('');
-  const mt = me === 'ally' ? [b.at, b.ar] : [b.et, b.er], ot = me === 'ally' ? [b.et, b.er] : [b.at, b.ar];
-  return `<div class="bd"><div class="bd-meta">${esc(b.dt.slice(0, 16))} · 위치 (${esc(b.coord)}) · 병력 이 덱 ${n0(mt[1])}/${n0(mt[0])}, 상대 ${n0(ot[1])}/${n0(ot[0])}</div>` +
-    table(head, rows, {num: [1, 3, 4, 5, 6, 7, 8], hide: [2, 6, 7, 8]}) +
-    (full ? '' : '<p class="more">빠른 수집으로 모은 전투라 처치·구원 통계는 없습니다. 손실은 시작 병력 − 남은 병력이며, 진영 합계와 맞지 않으면 –로 둡니다.</p>') +
-    (order.some(g => !g.empty && g.skills.length) ? `<div class="skgrid">${cards}</div>` : '') + '</div>';
+  const b = D.battles[r.b], gs = b.g.map(G), tot = [b.a, b.e];
+  return `<div class="bd">${sideHTML(gs.filter(g => g.side === r.side), tot[r.side], '아군')}${sideHTML(gs.filter(g => g.side !== r.side), tot[1 - r.side], '적군')}</div>`;
 }
-function renderBattles(rows) {
-  const list = (st.deck || st.opp) ? rows : rows.filter(r => r.side === 'ally');
-  const uniq = [...list].sort((a, b) => D.battles[b.b].dt.localeCompare(D.battles[a.b].dt));
-  $('bt-n').textContent = uniq.length;
-  const LIMIT = 200;
-  $('bt-list').innerHTML = uniq.length ? uniq.slice(0, LIMIT).map(r => { const b = D.battles[r.b];
-    return `<details class="bt"><summary><span class="t">${esc(b.dt.slice(11, 16))}</span>${chip(r.res)}` +
-      `<span class="vs">${deckHTML(r.deck, r.tier, r.promo, r.gone)}<span class="muted">vs</span>${deckHTML(r.opp, r.opp_tier, r.opp_promo)}</span>` +
-      `<span class="m">교환비 ${rt(r.ml ? r.ol / r.ml : null)}</span></summary>${battleDetail(r)}</details>`; }).join('') +
-      (uniq.length > LIMIT ? `<p class="more">최근 ${LIMIT}건만 보여 줍니다. 덱을 골라 범위를 좁혀 보세요.</p>` : '')
+let LIST = [];
+const RSCORE = {'승': 3, '우세무': 2, '열세무': 1, '패': 0};
+const BSORTS = {dt: r => D.battles[r.b].dt, res: r => RSCORE[r.res], ratio: r => r.ml ? r.ol / r.ml : null};
+const dtDesc = (a, b) => D.battles[b.b].dt.localeCompare(D.battles[a.b].dt);
+function renderBattles(recs) {
+  LIST = recs.filter(r => (!st.opp || r.opp === st.opp) && !(r.key === r.opp && r.side !== 0))
+    .sort((a, b) => by(BSORTS[st.bs.k], st.bs.d)(a, b) || dtDesc(a, b));
+  $('bt-n').textContent = `${LIST.length}건 · 누르면 장수 상세`;
+  $('bt-flt').innerHTML = st.opp ? `<div class="flt">상대 <b>${esc(nameOf(st.opp))}</b> <button type="button" class="link" id="opp-clear">× 지우기</button></div>` : '';
+  const show = LIST.slice(0, PAGE * (st.more + 1));
+  $('bt-list').innerHTML = LIST.length ? `<div class="bh">${sh('bs', 'dt', '시간', st.bs, 't-h')}${sh('bs', 'res', '결과', st.bs)}<span>상대</span>${sh('bs', 'ratio', '교환비', st.bs)}</div>` +
+    show.map((r, i) => { const b = D.battles[r.b];
+    return `<details class="bt" data-i="${i}"><summary><span class="t">${esc(b.dt.slice(5, 7))}/${esc(b.dt.slice(8, 16))}</span>` +
+      `<span class="r ${RCLS[r.res]}">${esc(r.res)}</span><span class="o">vs ${esc(nameOf(r.opp))}</span>` +
+      `<span class="num muted">${rt(r.ml ? r.ol / r.ml : null)}</span></summary></details>`; }).join('') +
+      (LIST.length > show.length ? `<button type="button" class="link" id="bt-more">더 보기 (남은 ${LIST.length - show.length}건)</button>` : '')
     : '<div class="empty">조건에 맞는 전투가 없습니다.</div>';
 }
-function render() { const rows = filtered(); renderState(rows); renderRank(rows); renderMu(); renderBattles(rows); }
-const TABS = () => [...document.querySelectorAll('.tabs button')];
-function showTab(id) {
-  TABS().forEach(b => { const on = b.dataset.t === id; b.setAttribute('aria-selected', on); $(b.dataset.t).hidden = !on; });
-  try { localStorage.setItem('sgz-tab5', id); } catch (e) {}
+
+/* ---------- 상태 ---------- */
+function render() {
+  const list = deckList();
+  if (!list.some(d => d.k === st.deck)) { st.deck = list.length ? list[0].k : ''; st.opp = ''; st.more = 0; st.allOpp = false; }
+  renderRank(list); renderDetail(list);
+  $('f-q').value = st.q; $('f-troop').value = st.troop; $('f-tier').value = st.tier; $('f-min').value = String(st.minN); $('f-sort').value = st.sort;
+  $('f-reset').hidden = !(st.q || st.troop || st.tier || st.minN !== 5 || st.sort !== 'n' || st.dir !== -1);
+  try { localStorage.setItem('sgz-dash2', JSON.stringify({q: st.q, troop: st.troop, tier: st.tier, minN: st.minN, sort: st.sort, dir: st.dir, deck: st.deck})); } catch (e) {}
 }
+function set(p) { Object.assign(st, p); render(); }
+
+/* ---------- 테마 ---------- */
+function setSkin(k) {
+  if (k === 'muk') document.documentElement.removeAttribute('data-skin'); else document.documentElement.setAttribute('data-skin', k);
+  document.querySelectorAll('[data-skin-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.skinBtn === k));
+  try { localStorage.setItem('sgz-skin', k); } catch (e) {}
+}
+document.querySelectorAll('[data-skin-btn]').forEach(b => b.addEventListener('click', () => setSkin(b.dataset.skinBtn)));
+setSkin(document.documentElement.getAttribute('data-skin') || 'muk');
+/* 글꼴: sgzFont()는 <head>의 첫 스크립트에 있다(첫 화면 깜빡임 방지) */
+$('f-font').value = document.documentElement.getAttribute('data-font') || 'base';
+$('f-font').addEventListener('change', e => { const k = sgzFont(e.target.value); try { localStorage.setItem('sgz-font', k); } catch (err) {} });
 
 /* ---------- 이벤트 ---------- */
 function init() {
-  fillSelects();
-  $('f-deck').addEventListener('change', e => setFilter({deck: e.target.value}));
-  $('f-opp').addEventListener('change', e => setFilter({opp: e.target.value}));
-  $('f-reset').addEventListener('click', () => setFilter({deck: '', opp: ''}));
-  document.querySelectorAll('[data-scope]').forEach(b => b.addEventListener('click', () => setFilter({scope: b.dataset.scope})));
-  document.querySelectorAll('[data-min]').forEach(b => b.addEventListener('click', () => setFilter({minN: Number(b.dataset.min)})));
+  prep();
+  let qt; $('f-q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => set({q: e.target.value}), 150); });
+  $('f-troop').addEventListener('change', e => set({troop: e.target.value}));
+  $('f-tier').addEventListener('change', e => set({tier: e.target.value}));
+  $('f-min').addEventListener('change', e => set({minN: Number(e.target.value)}));
+  $('f-sort').addEventListener('change', e => set({sort: e.target.value, dir: -1}));
+  $('f-reset').addEventListener('click', () => set({q: '', troop: '', tier: '', minN: 5, sort: 'n', dir: -1}));
   document.addEventListener('click', e => {
-    const th = e.target.closest('th.sort');
-    if (th) { const k = th.dataset.sort; setFilter(st.sortKey === k ? {sortDir: -st.sortDir} : {sortKey: k, sortDir: -1}); return; }
-    const t = e.target.closest('tr.pick'); if (!t) return;
-    setFilter({deck: t.dataset.deck || '', opp: t.dataset.opp || ''});
-    if (t.dataset.go) { showTab(t.dataset.go); $('tabs').scrollIntoView({block: 'start', behavior: 'smooth'}); }
+    const sb = e.target.closest('[data-sort]');
+    if (sb) { const [g, k] = sb.dataset.sort.split(':'); toggleSort(g, k); return; }
+    const dk = e.target.closest('.dk');
+    if (dk) { set({deck: dk.dataset.deck, opp: '', more: 0, allOpp: false});
+      if (window.matchMedia('(max-width:900px)').matches) $('detail').scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
+    const tr = e.target.closest('tr.pick');
+    if (tr) { set({opp: st.opp === tr.dataset.opp ? '' : tr.dataset.opp, more: 0}); $('bt-sec').scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
+    if (e.target.id === 'opp-all') { set({allOpp: !st.allOpp}); return; }
+    if (e.target.id === 'opp-clear') { set({opp: '', more: 0}); return; }
+    if (e.target.id === 'bt-more') { st.more++; renderBattles(D.records.filter(r => r.key === st.deck)); }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.pick, th.sort')) e.target.click(); });
-  TABS().forEach(b => b.addEventListener('click', () => showTab(b.dataset.t)));
-  try { const f = JSON.parse(localStorage.getItem('sgz-deck-filter') || '{}');
+  document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('tr.pick')) e.target.click(); });
+  document.addEventListener('toggle', e => { const d = e.target;
+    if (d.matches && d.matches('details.bt') && d.open && !d.querySelector('.bd')) d.insertAdjacentHTML('beforeend', battleDetail(LIST[Number(d.dataset.i)])); }, true);
+  try { const f = JSON.parse(localStorage.getItem('sgz-dash2') || '{}');
+    if (typeof f.q === 'string') st.q = f.q;
+    if (['', '창병', '궁병', '기병', '방패병'].includes(f.troop)) st.troop = f.troop;
+    if (['', '고진급', '저진급'].includes(f.tier)) st.tier = f.tier;
     if ([1, 3, 5, 10].includes(f.minN)) st.minN = f.minN;
-    if (['n', 'win', 'adv', 'ratio', 'mpb'].includes(f.sortKey)) { st.sortKey = f.sortKey; st.sortDir = f.sortDir === 1 ? 1 : -1; }
-    if (D.records.some(r => r.key === f.deck)) st.deck = f.deck;
-    if (D.records.some(r => r.key === f.opp)) st.opp = f.opp; } catch (e) {}
-  let t0 = 'p-rank'; try { t0 = localStorage.getItem('sgz-tab5') || t0; } catch (e) {}
-  showTab($(t0) ? t0 : 'p-rank');
-  setFilter({scope: st.scope});
+    if (f.sort in SORTS) st.sort = f.sort;
+    if (f.dir === 1 || f.dir === -1) st.dir = f.dir;
+    if (D.records.some(r => r.key === f.deck)) st.deck = f.deck; } catch (e) {}
+  render();
 }
-fetch('battle_data.json').then(r => r.json()).then(d => { D = d; init(); })
-  .catch(() => { $('rank-table').innerHTML ='<div class="empty">데이터 파일(battle_data.json)을 불러오지 못했습니다.</div>'; });
+const INLINE = document.getElementById('battle-data');
+if (INLINE) { D = JSON.parse(INLINE.textContent); init(); }
+else fetch('battle_data.json').then(r => r.json()).then(d => { D = d; init(); })
+  .catch(() => { $('rank-list').innerHTML = '<div class="empty">데이터 파일(battle_data.json)을 불러오지 못했습니다. 페이지를 새로 고쳐 보세요.</div>'; });
 </script>
-
 </body>
 </html>
