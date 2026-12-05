@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>창천 교전 덱 분석</title>
-<script>window.SGZ_FONTS={"pre": "https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css", "plex": "https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap", "nanum": "https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap", "a1": "https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;600;700&display=swap", "mj": "https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&display=swap"};function sgzFont(k){const d=document.documentElement;if(k!=='base'&&!(k in SGZ_FONTS))k='base';if(k==='base')d.removeAttribute('data-font');else d.setAttribute('data-font',k);const u=SGZ_FONTS[k];if(u&&!document.querySelector('link[data-f="'+k+'"]')){const l=document.createElement('link');l.rel='stylesheet';l.href=u;l.dataset.f=k;document.head.appendChild(l);}return k;}try{const k=localStorage.getItem('sgz-skin');if(k==='nam'||k==='hanji')document.documentElement.setAttribute('data-skin',k);sgzFont(localStorage.getItem('sgz-font')||'base');}catch(e){}</script>
+<script>try{const k=localStorage.getItem('sgz-skin');if(k==='nam'||k==='hanji')document.documentElement.setAttribute('data-skin',k);}catch(e){}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@700;900&family=Song+Myung&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&display=swap">
 <style>
 :root{
   /* 레이아웃: 간결한 대시보드. 제목 한 줄 → 필터(드롭다운) → 왼쪽 덱 순위 | 오른쪽 덱 상세(지표·전법·상대·전투, 구분선으로만 나눔).
@@ -22,8 +23,8 @@
   --adv-bg:rgba(43,122,77,.35); --adv-fg:#bfe7cc; --dis-bg:rgba(140,63,55,.4); --dis-fg:#f2c3bc;
   --promo:#ec6a5c; --on-promo:#1a0f0d; --slate:#a2abb9; --slate-bg:rgba(162,171,185,.12);
   --zebra:rgba(255,255,255,.018); --glow:rgba(216,173,85,.10); --shadow:0 8px 24px rgba(0,0,0,.35);
-  --f-display:"Song Myung","Noto Serif KR","Batang",serif; --f-han:"Noto Serif KR","Batang",serif;
-  --f-body:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  --f-body:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;
+  --f-display:var(--f-body); --w-display:700; --f-han:"Noto Serif KR","Batang",serif;
   /* 삼국지 톤: 낙관(붉은 인장) · 이중 테두리(옛 문서 틀) · 한자 머리말. 색은 테마 토큰만 쓴다 */
   --frame:rgba(216,173,85,.16); --seal:#b8382c; --on-seal:#fbeee0;
 }
@@ -48,15 +49,6 @@
   --zebra:rgba(60,40,10,.03); --glow:transparent; --shadow:0 6px 18px rgba(70,50,20,.12);
   --frame:rgba(138,90,18,.22); --seal:#a8281d; --on-seal:#fff6ea;
 }
-/* 글꼴 고르기: 기본은 명조 제목(Song Myung) + 노토 산스 본문. 나머지는 제목·본문을 한 글꼴로 맞춘다. 낙관·한자 머리말은 늘 --f-han */
-:root{--w-display:400}
-:root[data-font="pre"]{--f-body:"Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif}
-:root[data-font="noto"]{--f-body:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
-:root[data-font="plex"]{--f-body:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif}
-:root[data-font="nanum"]{--f-body:"Nanum Gothic","Noto Sans KR",system-ui,sans-serif}
-:root[data-font="a1"]{--f-body:"Gothic A1","Noto Sans KR",system-ui,sans-serif}
-:root[data-font="mj"]{--f-body:"Nanum Myeongjo","Noto Serif KR",serif}
-:root[data-font]{--f-display:var(--f-body);--w-display:700}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{background:var(--bg)}
@@ -83,8 +75,6 @@ header h1 em{font-style:normal;color:var(--gold-2)}
   border-radius:3px;padding:1px 4px 1px 5px;margin-right:8px;vertical-align:2px}
 header p{margin:2px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .prefs{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.prefs select{font-size:.78rem;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 6px;cursor:pointer}
-.prefs select:hover{color:var(--ink);border-color:var(--line-2)}
 .skin{display:flex;gap:2px;font-size:.78rem}
 .skin button{border:0;background:none;color:var(--faint);padding:3px 8px;border-radius:6px;cursor:pointer}
 .skin button:hover{color:var(--ink)}
@@ -194,7 +184,7 @@ details.memo ul{margin:8px 0 0;padding-left:18px;max-width:80ch;color:var(--ink-
 }
 @media (max-width:600px){
   .bar input{flex-basis:100%}
-  .bar input,.bar select,.prefs select{font-size:16px}
+  .bar input,.bar select{font-size:16px}
   .card{padding:14px 16px}
   .bl-row{grid-template-columns:1fr auto;gap:2px 10px}
   .bl-s{grid-column:1/-1;grid-row:2}
@@ -220,7 +210,6 @@ details.memo ul{margin:8px 0 0;padding-left:18px;max-width:80ch;color:var(--ink-
       <div class="skin" role="group" aria-label="테마">
         <button type="button" data-skin-btn="muk">먹</button><button type="button" data-skin-btn="nam">남빛</button><button type="button" data-skin-btn="hanji">한지</button>
       </div>
-      <select id="f-font" aria-label="글꼴" title="글꼴"><option value="base">기본 · 명조 제목</option><option value="pre">프리텐다드</option><option value="noto">노토 산스</option><option value="plex">IBM 플렉스 산스</option><option value="nanum">나눔고딕</option><option value="a1">고딕 A1</option><option value="mj">나눔명조</option></select>
     </div>
   </header>
 
@@ -417,9 +406,6 @@ function setSkin(k) {
 }
 document.querySelectorAll('[data-skin-btn]').forEach(b => b.addEventListener('click', () => setSkin(b.dataset.skinBtn)));
 setSkin(document.documentElement.getAttribute('data-skin') || 'muk');
-/* 글꼴: sgzFont()는 <head>의 첫 스크립트에 있다(첫 화면 깜빡임 방지) */
-$('f-font').value = document.documentElement.getAttribute('data-font') || 'base';
-$('f-font').addEventListener('change', e => { const k = sgzFont(e.target.value); try { localStorage.setItem('sgz-font', k); } catch (err) {} });
 
 /* ---------- 이벤트 ---------- */
 function init() {
