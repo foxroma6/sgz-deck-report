@@ -133,11 +133,12 @@ header p{margin:2px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:
 .sec-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin:-2px 0 8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .sec-h small{font-size:.74rem;color:var(--faint)}
 /* 전법 구성 */
-.skt .sk-g td{padding:14px 8px 4px;border-bottom:1px solid var(--line)}
-.skt tbody:first-of-type .sk-g td{padding-top:8px}
-.sk-g b{color:var(--ink);font-size:.9rem}
-.sk-g span{margin-left:8px;font-size:.72rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.sk-h{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 8px;font-size:.74rem;color:var(--faint);font-variant-numeric:tabular-nums}
+.sk-h b{color:var(--ink-2);font-weight:600;margin-right:4px}
+.skt td{vertical-align:top}
 .skt td.sk-c{word-break:keep-all}
+.sk-l{line-height:1.55}
+.sk-l b{display:inline-block;min-width:4.2em;color:var(--ink);font-weight:600;margin-right:6px}
 .sk-etc{color:var(--faint)}
 /* 표 (상대 덱 · 전투) */
 table{border-collapse:collapse;width:100%;font-size:.86rem}
@@ -307,31 +308,35 @@ function renderRank(list) {
 }
 
 /* ---------- 오른쪽: 덱 상세 ---------- */
-/* 전법 구성: 장수별 조합마다 전투 수 · 사용 비율 · 그 조합으로 싸운 전투의 우세율 · 교환비 */
-const SK_TOP = 3;
+/* 전법 구성: 세 장수의 전법을 한 묶음(덱 전체 구성)으로 보고, 구성마다 전투 수 · 사용 비율 · 우세율 · 교환비.
+   같은 장수의 전법 순서는 따지지 않는다(사용자 지정 2026-12-06: 전법은 세 장수 조합을 함께 봐야 함) */
+const SK_TOP = 5;
 const skName = sk => sk.map(i => D.skills[i]).join(' · ');
 function buildHTML(key, recs) {
-  const names = namesOf(key), per = names.map(() => []);
-  recs.forEach(r => D.battles[r.b].g.map(G).filter(g => g.side === r.side)
-    .forEach((g, j) => { if (per[j] && g.name === names[j]) per[j].push({g, r}); }));
-  const body = names.map((n, j) => { const xs = per[j]; if (!xs.length) return '';
-    const gs = xs.map(x => x.g);
-    const sets = [...groupBy(xs, x => [...x.g.sk].sort((a, b) => a - b).join(',')).values()].sort((a, b) => b.length - a.length);
+  const names = namesOf(key);
+  const xs = recs.map(r => { const gs = D.battles[r.b].g.map(G).filter(g => g.side === r.side);
+    const per = names.map(n => gs.find(g => g.name === n) || null);
+    return {r, per, k: per.map(g => g ? [...g.sk].sort((a, b) => a - b).join(',') : '?').join('|')}; });
+  const sets = [...groupBy(xs, x => x.k).values()].sort((a, b) => b.length - a.length);
+  const head = names.map((n, j) => { const gs = xs.map(x => x.per[j]).filter(Boolean); if (!gs.length) return '';
     const lv = gs.map(g => g.lv).filter(v => v != null), lo = Math.min(...lv), hi = Math.max(...lv);
     const pr = mode(gs.map(g => g.promo).filter(v => v != null));
-    const row = (label, part, title) => { const s = agg(part.map(x => x.r));
-      return `<tr title="${esc(title)} · ${counts(s)}"><td class="sk-c">${label}</td><td class="num opt">${s.n}</td>` +
-        `<td class="num">${pct(s.n / xs.length)}</td><td class="num ${tone(s.adv, .5)}">${pct(s.adv)}</td>` +
-        `<td class="num ${tone(s.ratio, 1)}">${rt(s.ratio)}</td></tr>`; };
-    const rest = sets.slice(SK_TOP);
-    return `<tbody><tr class="sk-g"><td colspan="5"><b>${esc(n)}</b><span>${gs[0].main ? '주장' : '부장'} · ` +
-      `Lv${lv.length ? (lo === hi ? lo : lo + '–' + hi) : '?'} · 진급 ${pr ?? '?'}</span></td></tr>` +
-      sets.slice(0, SK_TOP).map(s => row(esc(skName(s[0].g.sk)), s, skName(s[0].g.sk))).join('') +
-      (rest.length ? row(`<span class="sk-etc">그 외 ${rest.length}가지 조합</span>`, rest.flat(),
-                         rest.map(s => `${skName(s[0].g.sk)} (${s.length})`).join(' / ')) : '') + '</tbody>';
-  }).join('');
-  return `<table class="skt"><thead><tr><th>전법 조합</th><th class="num opt">전투</th><th class="num">사용</th>` +
-    `<th class="num">우세율</th><th class="num">교환비</th></tr></thead>${body}</table>`;
+    return `<span><b>${esc(n)}</b> ${gs[0].main ? '주장' : '부장'} · Lv${lv.length ? (lo === hi ? lo : lo + '–' + hi) : '?'} · 진급 ${pr ?? '?'}</span>`; }).join('');
+  const lines = x => names.map((n, j) => { const g = x.per[j];
+    return `<div class="sk-l"><b>${esc(n)}</b>${g ? esc(skName(g.sk)) : '?'}</div>`; }).join('');
+  const plain = x => names.map((n, j) => `${n}: ${x.per[j] ? skName(x.per[j].sk) : '?'}`).join(' / ');
+  const row = (label, part, title) => { const s = agg(part.map(x => x.r));
+    return `<tr title="${esc(title)} · ${counts(s)}"><td class="sk-c">${label}</td><td class="num opt">${s.n}</td>` +
+      `<td class="num">${pct(s.n / xs.length)}</td><td class="num ${tone(s.adv, .5)}">${pct(s.adv)}</td>` +
+      `<td class="num ${tone(s.ratio, 1)}">${rt(s.ratio)}</td></tr>`; };
+  const rest = sets.slice(SK_TOP);
+  return `<div class="sk-h">${head}</div>` +
+    `<table class="skt"><thead><tr><th>덱 전법 구성 (세 장수)</th><th class="num opt">전투</th><th class="num">사용</th>` +
+    `<th class="num">우세율</th><th class="num">교환비</th></tr></thead><tbody>` +
+    sets.slice(0, SK_TOP).map(s => row(lines(s[0]), s, plain(s[0]))).join('') +
+    (rest.length ? row(`<span class="sk-etc">그 외 ${rest.length}가지 구성</span>`, rest.flat(),
+                       rest.map(s => `${plain(s[0])} (${s.length})`).join('\n')) : '') +
+    '</tbody></table>';
 }
 function oppHTML(recs) {
   const opps = [...groupBy(recs, r => r.opp).entries()].map(([k, v]) => ({k, ...agg(v)}))
@@ -361,7 +366,7 @@ function renderDetail(list) {
     `</div><div class="res"><div class="dist" role="img" aria-label="${counts(s)}">` +
       RES.map(([k, c]) => s[k] ? `<i class="f-${c}" style="flex:${s[k]}"></i>` : '').join('') + '</div>' +
       `<div class="res-l">${RES.map(([k, c]) => `<span><i class="f-${c}"></i>${k} ${s[k]}</span>`).join('')}</div></div></section>` +
-    `<section class="card"><div class="sec-h"><h3><span class="han" aria-hidden="true">戰法</span>전법 구성</h3><small>사용 = 그 장수가 나온 전투 중 비율 · 우세율·교환비는 그 조합으로 싸운 전투 기준</small></div>${buildHTML(st.deck, recs)}</section>` +
+    `<section class="card"><div class="sec-h"><h3><span class="han" aria-hidden="true">戰法</span>전법 구성</h3><small>세 장수 전법을 한 묶음으로 · 사용 = 이 덱 전투 중 비율 · 우세율·교환비는 그 구성으로 싸운 전투 기준</small></div>${buildHTML(st.deck, recs)}</section>` +
     `<section class="card"><div class="sec-h"><h3><span class="han" aria-hidden="true">對敵</span>상대 덱별 성적</h3><small>누르면 아래 전투가 그 상대로 좁혀집니다</small></div>${oppHTML(recs)}</section>` +
     `<section class="card" id="bt-sec"><div class="sec-h"><h3><span class="han" aria-hidden="true">戰報</span>전투 기록</h3><small id="bt-n"></small></div><div id="bt-flt"></div><div id="bt-list"></div></section>`;
   renderBattles(recs);
