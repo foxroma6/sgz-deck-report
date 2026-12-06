@@ -137,6 +137,7 @@ header p{margin:2px 0 0;font-size:.8rem;color:var(--muted);font-variant-numeric:
 .sk-h b{color:var(--ink-2);font-weight:600;margin-right:4px}
 .skt td{vertical-align:top}
 .skt td.sk-c{word-break:keep-all}
+.sk-no{font-size:.72rem;font-weight:700;color:var(--gold-2);margin-bottom:2px}
 .sk-l{line-height:1.55}
 .sk-l b{display:inline-block;min-width:4.2em;color:var(--ink);font-weight:600;margin-right:6px}
 .sk-etc{color:var(--faint)}
@@ -232,7 +233,7 @@ details.memo ul{margin:8px 0 0;padding-left:18px;max-width:80ch;color:var(--ink-
 </div>
 <script>
 let D = {skills: [], battles: [], records: []};
-const st = {q: '', troop: '', tier: '', minN: 5, sort: 'n', dir: -1, deck: '', opp: '', more: 0, allOpp: false,
+const st = {q: '', troop: '', tier: '', minN: 5, sort: 'n', dir: -1, deck: '', opp: '', more: 0, allOpp: false, allSk: false,
             os: {k: 'n', d: -1}, bs: {k: 'dt', d: -1}};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -329,14 +330,13 @@ function buildHTML(key, recs) {
     return `<tr title="${esc(title)} · ${counts(s)}"><td class="sk-c">${label}</td><td class="num opt">${s.n}</td>` +
       `<td class="num">${pct(s.n / xs.length)}</td><td class="num ${tone(s.adv, .5)}">${pct(s.adv)}</td>` +
       `<td class="num ${tone(s.ratio, 1)}">${rt(s.ratio)}</td></tr>`; };
-  const rest = sets.slice(SK_TOP);
+  const show = st.allSk ? sets : sets.slice(0, SK_TOP);
   return `<div class="sk-h">${head}</div>` +
-    `<table class="skt"><thead><tr><th>덱 전법 구성 (세 장수)</th><th class="num opt">전투</th><th class="num">사용</th>` +
+    `<table class="skt"><thead><tr><th>전법 구성</th><th class="num opt">전투</th><th class="num">사용</th>` +
     `<th class="num">우세율</th><th class="num">교환비</th></tr></thead><tbody>` +
-    sets.slice(0, SK_TOP).map(s => row(lines(s[0]), s, plain(s[0]))).join('') +
-    (rest.length ? row(`<span class="sk-etc">그 외 ${rest.length}가지 구성</span>`, rest.flat(),
-                       rest.map(s => `${plain(s[0])} (${s.length})`).join('\n')) : '') +
-    '</tbody></table>';
+    show.map((s, i) => row(`<div class="sk-no">구성 ${i + 1}</div>${lines(s[0])}`, s, `구성 ${i + 1} — ${plain(s[0])}`)).join('') +
+    '</tbody></table>' +
+    (sets.length > SK_TOP ? `<button type="button" class="link" id="sk-all">${st.allSk ? '접기' : `전체 ${sets.length}가지 구성 보기`}</button>` : '');
 }
 function oppHTML(recs) {
   const opps = [...groupBy(recs, r => r.opp).entries()].map(([k, v]) => ({k, ...agg(v)}))
@@ -402,7 +402,7 @@ function renderBattles(recs) {
 /* ---------- 상태 ---------- */
 function render() {
   const list = deckList();
-  if (!list.some(d => d.k === st.deck)) { st.deck = list.length ? list[0].k : ''; st.opp = ''; st.more = 0; st.allOpp = false; }
+  if (!list.some(d => d.k === st.deck)) { st.deck = list.length ? list[0].k : ''; st.opp = ''; st.more = 0; st.allOpp = false; st.allSk = false; }
   renderRank(list); renderDetail(list);
   $('f-q').value = st.q; $('f-troop').value = st.troop; $('f-tier').value = st.tier; $('f-min').value = String(st.minN); $('f-sort').value = st.sort;
   $('f-reset').hidden = !(st.q || st.troop || st.tier || st.minN !== 5 || st.sort !== 'n' || st.dir !== -1);
@@ -432,11 +432,12 @@ function init() {
     const sb = e.target.closest('[data-sort]');
     if (sb) { const [g, k] = sb.dataset.sort.split(':'); toggleSort(g, k); return; }
     const dk = e.target.closest('.dk');
-    if (dk) { set({deck: dk.dataset.deck, opp: '', more: 0, allOpp: false});
+    if (dk) { set({deck: dk.dataset.deck, opp: '', more: 0, allOpp: false, allSk: false});
       if (window.matchMedia('(max-width:900px)').matches) $('detail').scrollIntoView({block: 'start', behavior: 'smooth'}); return; }
     const tr = e.target.closest('tr.pick');
     if (tr) { set({opp: st.opp === tr.dataset.opp ? '' : tr.dataset.opp, more: 0}); $('bt-sec').scrollIntoView({block: 'nearest', behavior: 'smooth'}); return; }
     if (e.target.id === 'opp-all') { set({allOpp: !st.allOpp}); return; }
+    if (e.target.id === 'sk-all') { set({allSk: !st.allSk}); return; }
     if (e.target.id === 'opp-clear') { set({opp: '', more: 0}); return; }
     if (e.target.id === 'bt-more') { st.more++; renderBattles(D.records.filter(r => r.key === st.deck)); }
   });
